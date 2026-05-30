@@ -1,0 +1,2710 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ISO/IEC 27005 — Gestión de Riesgos | Grupo 03</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Serif+Display:ital@0;1&family=JetBrains+Mono:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #0a0c10;
+        --surface: #111318;
+        --surface2: #181c24;
+        --border: rgba(255, 255, 255, 0.07);
+        --accent: #00e5a0;
+        --accent2: #3b82f6;
+        --accent3: #f59e0b;
+        --danger: #ef4444;
+        --text: #e8eaf0;
+        --muted: #7a8090;
+        --card-bg: rgba(255, 255, 255, 0.035);
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Syne", sans-serif;
+        overflow-x: hidden;
+      }
+
+      /* NOISE OVERLAY */
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+        pointer-events: none;
+        z-index: 9999;
+        opacity: 0.4;
+      }
+
+      /* NAV */
+      nav {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 100;
+        background: rgba(10, 12, 16, 0.85);
+        backdrop-filter: blur(20px);
+        border-bottom: 1px solid var(--border);
+        padding: 0 4rem;
+        height: 60px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .nav-logo {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.7rem;
+        color: var(--accent);
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+      }
+
+      .nav-links {
+        display: flex;
+        gap: 2rem;
+        list-style: none;
+      }
+
+      .nav-links a {
+        color: var(--muted);
+        text-decoration: none;
+        font-size: 0.75rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        transition: color 0.2s;
+      }
+
+      .nav-links a:hover {
+        color: var(--accent);
+      }
+
+      /* HERO */
+      .hero {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        overflow: hidden;
+        padding: 6rem 4rem 4rem;
+      }
+
+      .hero-bg {
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(
+            ellipse 80% 60% at 10% 50%,
+            rgba(0, 229, 160, 0.07) 0%,
+            transparent 60%
+          ),
+          radial-gradient(
+            ellipse 60% 50% at 90% 30%,
+            rgba(59, 130, 246, 0.07) 0%,
+            transparent 60%
+          ),
+          radial-gradient(
+            ellipse 40% 40% at 50% 90%,
+            rgba(245, 158, 11, 0.04) 0%,
+            transparent 60%
+          );
+      }
+
+      .hero-grid {
+        position: absolute;
+        inset: 0;
+        background-image:
+          linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+          linear-gradient(
+            90deg,
+            rgba(255, 255, 255, 0.025) 1px,
+            transparent 1px
+          );
+        background-size: 60px 60px;
+        mask-image: radial-gradient(
+          ellipse 70% 70% at 50% 50%,
+          black 30%,
+          transparent 80%
+        );
+      }
+
+      .hero-content {
+        position: relative;
+        z-index: 1;
+        max-width: 1000px;
+        width: 100%;
+      }
+
+      .hero-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: rgba(0, 229, 160, 0.1);
+        border: 1px solid rgba(0, 229, 160, 0.25);
+        color: var(--accent);
+        padding: 0.35rem 1rem;
+        border-radius: 2px;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.7rem;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        margin-bottom: 2rem;
+        animation: fadeUp 0.8s ease both;
+      }
+
+      .hero-tag::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--accent);
+        animation: pulse 2s infinite;
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+          transform: scale(1);
+        }
+        50% {
+          opacity: 0.4;
+          transform: scale(0.8);
+        }
+      }
+
+      .hero h1 {
+        font-family: "DM Serif Display", serif;
+        font-size: clamp(3rem, 7vw, 6.5rem);
+        line-height: 1;
+        letter-spacing: -0.02em;
+        margin-bottom: 0.25rem;
+        animation: fadeUp 0.8s 0.1s ease both;
+      }
+
+      .hero h1 em {
+        font-style: italic;
+        color: var(--accent);
+      }
+
+      .hero-subtitle {
+        font-family: "DM Serif Display", serif;
+        font-size: clamp(1.5rem, 3vw, 2.5rem);
+        color: var(--muted);
+        font-style: italic;
+        margin-bottom: 2rem;
+        animation: fadeUp 0.8s 0.2s ease both;
+      }
+
+      .hero-desc {
+        font-size: 1rem;
+        color: var(--muted);
+        max-width: 600px;
+        line-height: 1.7;
+        margin-bottom: 3rem;
+        animation: fadeUp 0.8s 0.3s ease both;
+      }
+
+      .hero-meta {
+        display: flex;
+        gap: 3rem;
+        flex-wrap: wrap;
+        animation: fadeUp 0.8s 0.4s ease both;
+      }
+
+      .meta-item {
+        display: flex;
+        flex-direction: column;
+        gap: 0.3rem;
+      }
+
+      .meta-label {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.65rem;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.15em;
+      }
+
+      .meta-value {
+        font-size: 0.9rem;
+        color: var(--text);
+        font-weight: 600;
+      }
+
+      .hero-scroll {
+        position: absolute;
+        bottom: 2rem;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.5rem;
+        color: var(--muted);
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.65rem;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        animation: fadeUp 1s 1s ease both;
+      }
+
+      .scroll-line {
+        width: 1px;
+        height: 40px;
+        background: linear-gradient(to bottom, var(--muted), transparent);
+        animation: scrollLine 2s ease-in-out infinite;
+      }
+
+      @keyframes scrollLine {
+        0% {
+          transform: scaleY(0);
+          transform-origin: top;
+        }
+        50% {
+          transform: scaleY(1);
+          transform-origin: top;
+        }
+        51% {
+          transform: scaleY(1);
+          transform-origin: bottom;
+        }
+        100% {
+          transform: scaleY(0);
+          transform-origin: bottom;
+        }
+      }
+
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* SECTIONS */
+      section {
+        padding: 6rem 4rem;
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+
+      .section-header {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+        margin-bottom: 3.5rem;
+      }
+
+      .section-num {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.7rem;
+        color: var(--accent);
+        letter-spacing: 0.15em;
+        background: rgba(0, 229, 160, 0.08);
+        border: 1px solid rgba(0, 229, 160, 0.2);
+        padding: 0.3rem 0.7rem;
+        border-radius: 2px;
+        white-space: nowrap;
+      }
+
+      .section-title {
+        font-family: "DM Serif Display", serif;
+        font-size: clamp(2rem, 3.5vw, 3rem);
+        line-height: 1.15;
+        letter-spacing: -0.01em;
+      }
+
+      .section-line {
+        flex: 1;
+        height: 1px;
+        background: var(--border);
+      }
+
+      /* INTRO GRID */
+      .intro-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5px;
+        background: var(--border);
+        border: 1px solid var(--border);
+        margin-bottom: 2rem;
+      }
+
+      .intro-cell {
+        background: var(--bg);
+        padding: 2.5rem;
+      }
+
+      .intro-cell h3 {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.7rem;
+        color: var(--accent);
+        text-transform: uppercase;
+        letter-spacing: 0.15em;
+        margin-bottom: 1rem;
+      }
+
+      .intro-cell p {
+        color: var(--muted);
+        line-height: 1.75;
+        font-size: 0.95rem;
+      }
+
+      .stat-big {
+        font-family: "DM Serif Display", serif;
+        font-size: 3rem;
+        color: var(--text);
+        margin-bottom: 0.5rem;
+      }
+
+      .stat-big span {
+        color: var(--accent);
+      }
+
+      /* CIA TRIAD */
+      .cia-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1px;
+        background: var(--border);
+        border: 1px solid var(--border);
+        margin-bottom: 2rem;
+      }
+
+      .cia-card {
+        background: var(--bg);
+        padding: 3rem 2rem;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .cia-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+      }
+
+      .cia-card:nth-child(1)::before {
+        background: var(--accent);
+      }
+      .cia-card:nth-child(2)::before {
+        background: var(--accent2);
+      }
+      .cia-card:nth-child(3)::before {
+        background: var(--accent3);
+      }
+
+      .cia-letter {
+        font-family: "DM Serif Display", serif;
+        font-size: 5rem;
+        line-height: 1;
+        margin-bottom: 1rem;
+        opacity: 0.15;
+        position: absolute;
+        right: 1.5rem;
+        top: 1rem;
+      }
+
+      .cia-card:nth-child(1) .cia-letter {
+        color: var(--accent);
+        opacity: 0.2;
+      }
+      .cia-card:nth-child(2) .cia-letter {
+        color: var(--accent2);
+        opacity: 0.2;
+      }
+      .cia-card:nth-child(3) .cia-letter {
+        color: var(--accent3);
+        opacity: 0.2;
+      }
+
+      .cia-title {
+        font-family: "DM Serif Display", serif;
+        font-size: 1.5rem;
+        margin-bottom: 0.5rem;
+      }
+
+      .cia-subtitle {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.65rem;
+        text-transform: uppercase;
+        letter-spacing: 0.15em;
+        margin-bottom: 1.5rem;
+      }
+
+      .cia-card:nth-child(1) .cia-subtitle {
+        color: var(--accent);
+      }
+      .cia-card:nth-child(2) .cia-subtitle {
+        color: var(--accent2);
+      }
+      .cia-card:nth-child(3) .cia-subtitle {
+        color: var(--accent3);
+      }
+
+      .cia-desc {
+        color: var(--muted);
+        font-size: 0.9rem;
+        line-height: 1.7;
+      }
+
+      /* PROCESS STEPS */
+      .process-container {
+        position: relative;
+      }
+
+      .process-line {
+        position: absolute;
+        left: 2rem;
+        top: 0;
+        bottom: 0;
+        width: 1px;
+        background: linear-gradient(
+          to bottom,
+          var(--accent),
+          var(--accent2),
+          transparent
+        );
+      }
+
+      .process-steps {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+      }
+
+      .step {
+        display: grid;
+        grid-template-columns: 80px 1fr;
+        gap: 0;
+        position: relative;
+        border-bottom: 1px solid var(--border);
+        transition: background 0.2s;
+      }
+
+      .step:hover {
+        background: rgba(255, 255, 255, 0.02);
+      }
+
+      .step-num-col {
+        padding: 2.5rem 0;
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        position: relative;
+      }
+
+      .step-dot {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.75rem;
+        color: var(--muted);
+        position: relative;
+        z-index: 1;
+        transition: all 0.2s;
+      }
+
+      .step:hover .step-dot {
+        border-color: var(--accent);
+        color: var(--accent);
+        box-shadow: 0 0 20px rgba(0, 229, 160, 0.2);
+      }
+
+      .step-body {
+        padding: 2rem 2rem 2rem 0;
+      }
+
+      .step-tag {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.65rem;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.15em;
+        margin-bottom: 0.5rem;
+      }
+
+      .step-title {
+        font-family: "DM Serif Display", serif;
+        font-size: 1.4rem;
+        margin-bottom: 0.75rem;
+      }
+
+      .step-desc {
+        color: var(--muted);
+        font-size: 0.9rem;
+        line-height: 1.7;
+        max-width: 700px;
+      }
+
+      .step-output {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        margin-top: 1rem;
+        background: rgba(0, 229, 160, 0.06);
+        border: 1px solid rgba(0, 229, 160, 0.15);
+        padding: 0.3rem 0.75rem;
+        border-radius: 2px;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.65rem;
+        color: var(--accent);
+        letter-spacing: 0.1em;
+      }
+
+      /* RISK MATRIX */
+      .matrix-wrapper {
+        overflow-x: auto;
+        margin-bottom: 2rem;
+      }
+
+      .risk-matrix {
+        min-width: 600px;
+        border-collapse: collapse;
+        width: 100%;
+      }
+
+      .risk-matrix th,
+      .risk-matrix td {
+        padding: 1rem 0.75rem;
+        text-align: center;
+        font-size: 0.8rem;
+        border: 1px solid var(--border);
+      }
+
+      .risk-matrix thead th {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.65rem;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        background: var(--surface);
+      }
+
+      .risk-matrix .row-header {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.65rem;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        background: var(--surface);
+        text-align: left;
+        padding-left: 1.5rem;
+      }
+
+      .cell-low {
+        background: rgba(0, 229, 160, 0.08);
+        color: #6ee7b7;
+      }
+      .cell-medium {
+        background: rgba(245, 158, 11, 0.1);
+        color: #fbbf24;
+      }
+      .cell-high {
+        background: rgba(239, 100, 68, 0.12);
+        color: #f87171;
+      }
+      .cell-critical {
+        background: rgba(239, 68, 68, 0.18);
+        color: #fca5a5;
+        font-weight: 700;
+      }
+
+      /* METHODOLOGIES */
+      .method-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 1px;
+        background: var(--border);
+        border: 1px solid var(--border);
+      }
+
+      .method-card {
+        background: var(--bg);
+        padding: 2.5rem;
+        position: relative;
+        overflow: hidden;
+        transition: background 0.2s;
+      }
+
+      .method-card:hover {
+        background: rgba(255, 255, 255, 0.02);
+      }
+
+      .method-name {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--accent);
+        margin-bottom: 0.5rem;
+      }
+
+      .method-origin {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.65rem;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        margin-bottom: 1.5rem;
+      }
+
+      .method-type {
+        display: inline-block;
+        background: rgba(59, 130, 246, 0.1);
+        border: 1px solid rgba(59, 130, 246, 0.2);
+        color: var(--accent2);
+        padding: 0.2rem 0.6rem;
+        border-radius: 2px;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.62rem;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        margin-bottom: 1.5rem;
+      }
+
+      .method-desc {
+        color: var(--muted);
+        font-size: 0.875rem;
+        line-height: 1.65;
+        margin-bottom: 1.5rem;
+      }
+
+      .method-pros,
+      .method-cons {
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+      }
+
+      .pro-item,
+      .con-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.5rem;
+        font-size: 0.8rem;
+        line-height: 1.5;
+      }
+
+      .pro-item {
+        color: #6ee7b7;
+      }
+      .con-item {
+        color: #f87171;
+      }
+
+      .pro-item::before {
+        content: "+";
+        font-weight: 700;
+        flex-shrink: 0;
+        margin-top: 0.05rem;
+      }
+      .con-item::before {
+        content: "−";
+        font-weight: 700;
+        flex-shrink: 0;
+        margin-top: 0.05rem;
+      }
+
+      /* CASES */
+      .cases-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+        background: var(--border);
+        border: 1px solid var(--border);
+      }
+
+      .case-card {
+        background: var(--bg);
+        padding: 3rem;
+        display: grid;
+        grid-template-columns: 200px 1fr;
+        gap: 3rem;
+        transition: background 0.2s;
+      }
+
+      .case-card:hover {
+        background: rgba(255, 255, 255, 0.02);
+      }
+
+      .case-left {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+      }
+
+      .case-company {
+        font-family: "DM Serif Display", serif;
+        font-size: 1.5rem;
+        line-height: 1.2;
+      }
+
+      .case-year {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.65rem;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.15em;
+      }
+
+      .case-severity {
+        display: inline-block;
+        padding: 0.25rem 0.6rem;
+        border-radius: 2px;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.62rem;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+      }
+
+      .sev-critical {
+        background: rgba(239, 68, 68, 0.15);
+        border: 1px solid rgba(239, 68, 68, 0.3);
+        color: #fca5a5;
+      }
+
+      .case-desc {
+        color: var(--muted);
+        font-size: 0.9rem;
+        line-height: 1.75;
+        margin-bottom: 1.5rem;
+      }
+
+      .case-lesson {
+        background: rgba(0, 229, 160, 0.05);
+        border-left: 2px solid var(--accent);
+        padding: 1rem 1.5rem;
+      }
+
+      .case-lesson-label {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.62rem;
+        color: var(--accent);
+        text-transform: uppercase;
+        letter-spacing: 0.15em;
+        margin-bottom: 0.5rem;
+      }
+
+      .case-lesson p {
+        font-size: 0.875rem;
+        color: var(--muted);
+        line-height: 1.6;
+      }
+
+      .case-stat {
+        font-family: "DM Serif Display", serif;
+        font-size: 2rem;
+        color: var(--danger);
+        margin-bottom: 0.25rem;
+      }
+
+      /* PRACTICAL CASE */
+      .company-header {
+        background: linear-gradient(
+          135deg,
+          rgba(0, 229, 160, 0.05),
+          rgba(59, 130, 246, 0.05)
+        );
+        border: 1px solid var(--border);
+        padding: 3rem;
+        margin-bottom: 2rem;
+      }
+
+      .company-name {
+        font-family: "DM Serif Display", serif;
+        font-size: 2.5rem;
+        margin-bottom: 0.5rem;
+      }
+
+      .company-tag {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.7rem;
+        color: var(--accent);
+        text-transform: uppercase;
+        letter-spacing: 0.15em;
+        margin-bottom: 2rem;
+      }
+
+      .company-stats {
+        display: flex;
+        gap: 3rem;
+        flex-wrap: wrap;
+      }
+
+      .c-stat {
+        display: flex;
+        flex-direction: column;
+        gap: 0.3rem;
+      }
+
+      .c-stat-num {
+        font-family: "DM Serif Display", serif;
+        font-size: 2rem;
+        color: var(--accent);
+      }
+
+      .c-stat-label {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.65rem;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+      }
+
+      .risk-table-wrapper {
+        overflow-x: auto;
+        border: 1px solid var(--border);
+        margin-bottom: 2rem;
+      }
+
+      .risk-eval-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 700px;
+      }
+
+      .risk-eval-table th {
+        background: var(--surface);
+        padding: 1rem 1.5rem;
+        text-align: left;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.65rem;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        border-bottom: 1px solid var(--border);
+        border-right: 1px solid var(--border);
+      }
+
+      .risk-eval-table td {
+        padding: 1rem 1.5rem;
+        font-size: 0.875rem;
+        border-bottom: 1px solid var(--border);
+        border-right: 1px solid var(--border);
+        vertical-align: middle;
+      }
+
+      .risk-eval-table tr:hover td {
+        background: rgba(255, 255, 255, 0.02);
+      }
+
+      .level-badge {
+        display: inline-block;
+        padding: 0.2rem 0.6rem;
+        border-radius: 2px;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.65rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+
+      .badge-critical {
+        background: rgba(239, 68, 68, 0.15);
+        border: 1px solid rgba(239, 68, 68, 0.3);
+        color: #fca5a5;
+      }
+      .badge-high {
+        background: rgba(245, 158, 11, 0.12);
+        border: 1px solid rgba(245, 158, 11, 0.25);
+        color: #fbbf24;
+      }
+      .badge-medium {
+        background: rgba(59, 130, 246, 0.12);
+        border: 1px solid rgba(59, 130, 246, 0.25);
+        color: #93c5fd;
+      }
+
+      .num-badge {
+        display: inline-block;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.75rem;
+        font-weight: 600;
+      }
+
+      /* CONCLUSIONS */
+      .conclusions-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1px;
+        background: var(--border);
+        border: 1px solid var(--border);
+      }
+
+      .conclusion-card {
+        background: var(--bg);
+        padding: 2.5rem;
+        transition: background 0.2s;
+      }
+
+      .conclusion-card:hover {
+        background: rgba(255, 255, 255, 0.02);
+      }
+
+      .conclusion-num {
+        font-family: "DM Serif Display", serif;
+        font-size: 3rem;
+        color: rgba(255, 255, 255, 0.06);
+        margin-bottom: -0.5rem;
+      }
+
+      .conclusion-text {
+        font-size: 0.9rem;
+        color: var(--muted);
+        line-height: 1.75;
+      }
+
+      /* INTEGRANTES */
+      .team-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1px;
+        background: var(--border);
+        border: 1px solid var(--border);
+      }
+
+      .team-card {
+        background: var(--bg);
+        padding: 2rem;
+        text-align: center;
+        transition: background 0.2s;
+      }
+
+      .team-card:hover {
+        background: rgba(255, 255, 255, 0.02);
+      }
+
+      .team-avatar {
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        background: linear-gradient(
+          135deg,
+          rgba(0, 229, 160, 0.2),
+          rgba(59, 130, 246, 0.2)
+        );
+        border: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1rem;
+        font-family: "DM Serif Display", serif;
+        font-size: 1.2rem;
+        color: var(--accent);
+      }
+
+      .team-name {
+        font-size: 0.85rem;
+        font-weight: 700;
+        line-height: 1.4;
+        margin-bottom: 0.25rem;
+      }
+
+      .team-role {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.62rem;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+      }
+
+      /* FOOTER */
+      footer {
+        border-top: 1px solid var(--border);
+        padding: 4rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: gap;
+        gap: 2rem;
+      }
+
+      .footer-logo {
+        font-family: "DM Serif Display", serif;
+        font-size: 1.2rem;
+        color: var(--text);
+      }
+
+      .footer-info {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.65rem;
+        color: var(--muted);
+        text-align: right;
+        line-height: 1.8;
+      }
+
+      /* DIVIDER */
+      .divider {
+        height: 1px;
+        background: var(--border);
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+
+      /* FULLWIDTH BG SECTION */
+      .full-section {
+        background: var(--surface);
+        border-top: 1px solid var(--border);
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 0;
+      }
+
+      .full-section section {
+        padding-top: 6rem;
+        padding-bottom: 6rem;
+      }
+
+      /* ISO relation */
+      .relation-box {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        gap: 2rem;
+        align-items: center;
+        margin-top: 2rem;
+      }
+
+      .iso-box {
+        border: 1px solid var(--border);
+        padding: 2rem;
+        text-align: center;
+      }
+
+      .iso-box h3 {
+        font-family: "DM Serif Display", serif;
+        font-size: 1.5rem;
+        margin-bottom: 0.5rem;
+      }
+
+      .iso-box p {
+        font-size: 0.85rem;
+        color: var(--muted);
+        line-height: 1.65;
+      }
+
+      .iso-box .iso-badge {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.7rem;
+        color: var(--accent);
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        margin-bottom: 0.75rem;
+      }
+
+      .relation-arrow {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.5rem;
+        color: var(--muted);
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.65rem;
+        text-align: center;
+      }
+
+      .arrow-line {
+        width: 60px;
+        height: 1px;
+        background: linear-gradient(to right, var(--accent2), var(--accent));
+        position: relative;
+      }
+
+      /* TREATMENT OPTIONS */
+      .treatment-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1px;
+        background: var(--border);
+        border: 1px solid var(--border);
+      }
+
+      .treatment-card {
+        background: var(--bg);
+        padding: 2.5rem;
+        position: relative;
+      }
+
+      .treatment-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+      }
+
+      .treat-mitigar::before {
+        background: var(--accent);
+      }
+      .treat-transferir::before {
+        background: var(--accent2);
+      }
+      .treat-evitar::before {
+        background: var(--accent3);
+      }
+      .treat-aceptar::before {
+        background: var(--muted);
+      }
+
+      .treat-icon {
+        font-size: 2rem;
+        margin-bottom: 1rem;
+      }
+
+      .treat-name {
+        font-family: "DM Serif Display", serif;
+        font-size: 1.4rem;
+        margin-bottom: 0.75rem;
+      }
+
+      .treat-mitigar .treat-name {
+        color: var(--accent);
+      }
+      .treat-transferir .treat-name {
+        color: var(--accent2);
+      }
+      .treat-evitar .treat-name {
+        color: var(--accent3);
+      }
+      .treat-aceptar .treat-name {
+        color: var(--muted);
+      }
+
+      .treat-desc {
+        color: var(--muted);
+        font-size: 0.9rem;
+        line-height: 1.7;
+        margin-bottom: 1rem;
+      }
+
+      .treat-example {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.72rem;
+        color: var(--muted);
+        border-left: 2px solid var(--border);
+        padding-left: 1rem;
+        line-height: 1.5;
+      }
+
+      /* TRENDS */
+      .trends-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1px;
+        background: var(--border);
+        border: 1px solid var(--border);
+      }
+
+      .trend-card {
+        background: var(--bg);
+        padding: 3rem;
+        position: relative;
+        overflow: hidden;
+        transition: background 0.2s;
+      }
+
+      .trend-card:hover {
+        background: rgba(255, 255, 255, 0.02);
+      }
+
+      .trend-glyph {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+        display: block;
+      }
+
+      .trend-title {
+        font-family: "DM Serif Display", serif;
+        font-size: 1.6rem;
+        margin-bottom: 0.75rem;
+      }
+
+      .trend-desc {
+        color: var(--muted);
+        font-size: 0.9rem;
+        line-height: 1.75;
+      }
+
+      /* SCROLL ANIMATIONS */
+      .reveal {
+        opacity: 0;
+        transform: translateY(30px);
+        transition:
+          opacity 0.7s ease,
+          transform 0.7s ease;
+      }
+
+      .reveal.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      @media (max-width: 768px) {
+        nav {
+          padding: 0 1.5rem;
+        }
+        .nav-links {
+          display: none;
+        }
+        section {
+          padding: 4rem 1.5rem;
+        }
+        .hero {
+          padding: 5rem 1.5rem 4rem;
+        }
+        .intro-grid,
+        .cia-grid,
+        .treatment-grid,
+        .trends-grid {
+          grid-template-columns: 1fr;
+        }
+        .case-card {
+          grid-template-columns: 1fr;
+        }
+        .relation-box {
+          grid-template-columns: 1fr;
+        }
+        footer {
+          flex-direction: column;
+        }
+        footer .footer-info {
+          text-align: left;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- NAV -->
+    <nav>
+      <div class="nav-logo">ISO/IEC 27005 · Grupo 03</div>
+      <ul class="nav-links">
+        <li><a href="#intro">Introducción</a></li>
+        <li><a href="#cia">Principios CIA</a></li>
+        <li><a href="#proceso">Proceso</a></li>
+        <li><a href="#metodologias">Metodologías</a></li>
+        <li><a href="#casos">Casos</a></li>
+        <li><a href="#practico">Caso Práctico</a></li>
+        <li><a href="#conclusiones">Conclusiones</a></li>
+      </ul>
+    </nav>
+
+    <!-- HERO -->
+    <div class="hero">
+      <div class="hero-bg"></div>
+      <div class="hero-grid"></div>
+      <div class="hero-content">
+        <div class="hero-tag">Monografía · Ingeniería de Sistemas · 2026</div>
+        <h1>ISO/IEC <em>27005</em></h1>
+        <div class="hero-subtitle">
+          Gestión de Riesgos en Seguridad de la Información
+        </div>
+        <p class="hero-desc">
+          Análisis integral del estándar internacional que define el marco
+          metodológico para identificar, evaluar y tratar los riesgos de
+          seguridad de la información en las organizaciones modernas.
+        </p>
+        <div class="hero-meta">
+          <div class="meta-item">
+            <span class="meta-label">Universidad</span>
+            <span class="meta-value">UNJFSC — Huacho, Perú</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Facultad</span>
+            <span class="meta-value"
+              >Ingeniería Industrial, Sistemas e Informática</span
+            >
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Grupo</span>
+            <span class="meta-value">03 — 5 Integrantes</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Páginas</span>
+            <span class="meta-value">58 páginas</span>
+          </div>
+        </div>
+      </div>
+      <div class="hero-scroll">
+        <span>Scroll</span>
+        <div class="scroll-line"></div>
+      </div>
+    </div>
+
+    <!-- EQUIPO -->
+    <section id="equipo" class="reveal">
+      <div class="section-header">
+        <span class="section-num">01</span>
+        <h2 class="section-title">Integrantes del Grupo 03</h2>
+        <div class="section-line"></div>
+      </div>
+
+      <div class="team-grid">
+        <div class="team-card">
+          <div class="team-avatar">BD</div>
+          <div class="team-name">Balabarca Dioppe,<br />Alesandro</div>
+          <div class="team-role">Grupo 03</div>
+        </div>
+        <div class="team-card">
+          <div class="team-avatar">CV</div>
+          <div class="team-name">Cordova Vasquez,<br />Andres</div>
+          <div class="team-role">Grupo 03</div>
+        </div>
+        <div class="team-card">
+          <div class="team-avatar">LR</div>
+          <div class="team-name">La Rosa Rivas,<br />Alvaro</div>
+          <div class="team-role">Grupo 03</div>
+        </div>
+        <div class="team-card">
+          <div class="team-avatar">QS</div>
+          <div class="team-name">Quispe Sacramento,<br />Jose Luis</div>
+          <div class="team-role">Grupo 03</div>
+        </div>
+        <div class="team-card">
+          <div class="team-avatar">TE</div>
+          <div class="team-name">Trujillo Eustaquio,<br />Erick</div>
+          <div class="team-role">Grupo 03</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTRO -->
+    <section id="intro" class="reveal">
+      <div class="section-header">
+        <span class="section-num">02</span>
+        <h2 class="section-title">Introducción & Contexto</h2>
+        <div class="section-line"></div>
+      </div>
+
+      <div class="intro-grid">
+        <div class="intro-cell">
+          <h3>El Problema</h3>
+          <p>
+            En la economía digital globalizada, la información es el activo más
+            valioso de las organizaciones. Las amenazas evolucionan
+            constantemente: ransomware, phishing dirigido, APT y ataques de
+            ingeniería social comprometen simultáneamente a miles de
+            organizaciones.
+          </p>
+        </div>
+        <div class="intro-cell">
+          <h3>La Solución Normativa</h3>
+          <p>
+            La norma ISO/IEC 27005, publicada originalmente en 2008 y revisada
+            en 2022, se posicionó como el estándar internacional de referencia
+            para la gestión de riesgos en seguridad de la información,
+            integrándose con el SGSI de ISO 27001.
+          </p>
+        </div>
+        <div class="intro-cell">
+          <div class="stat-big">$4.45<span>M</span></div>
+          <h3>Costo Promedio de una Brecha</h3>
+          <p>
+            Según el informe Cost of a Data Breach 2023 de IBM y Ponemon
+            Institute — el valor más alto en 18 años de historia del informe.
+          </p>
+        </div>
+        <div class="intro-cell">
+          <div class="stat-big">200K<span>+</span></div>
+          <h3>Sistemas afectados por WannaCry</h3>
+          <p>
+            En 150 países durante el ataque de 2017, causando más de $4,000
+            millones en daños. Un ejemplo paradigmático del alcance de las
+            amenazas actuales.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- CIA TRIAD -->
+    <section id="cia" class="reveal">
+      <div class="section-header">
+        <span class="section-num">03</span>
+        <h2 class="section-title">La Tríada CIA</h2>
+        <div class="section-line"></div>
+      </div>
+
+      <div class="cia-grid">
+        <div class="cia-card">
+          <div class="cia-letter">C</div>
+          <div class="cia-subtitle">Confidentiality</div>
+          <div class="cia-title">Confidencialidad</div>
+          <p class="cia-desc">
+            Garantiza que la información sea accesible únicamente a personas con
+            autorización explícita. Su vulneración ocurre cuando datos sensibles
+            son divulgados a personas no autorizadas, ya sea de forma
+            intencional o accidental.
+          </p>
+          <p class="cia-desc" style="margin-top: 1rem">
+            <strong style="color: #e8eaf0">Caso Yahoo! (2013–2014):</strong>
+            Filtración de más de 3,000 millones de cuentas de usuario.
+          </p>
+        </div>
+        <div class="cia-card">
+          <div class="cia-letter">I</div>
+          <div class="cia-subtitle">Integrity</div>
+          <div class="cia-title">Integridad</div>
+          <p class="cia-desc">
+            Garantiza que la información sea precisa, completa y no haya sido
+            alterada de manera no autorizada. Abarca tanto la exactitud del
+            contenido como el correcto funcionamiento del hardware y software.
+          </p>
+          <p class="cia-desc" style="margin-top: 1rem">
+            Los mecanismos incluyen funciones hash criptográficas, firmas
+            digitales y controles de acceso.
+          </p>
+        </div>
+        <div class="cia-card">
+          <div class="cia-letter">A</div>
+          <div class="cia-subtitle">Availability</div>
+          <div class="cia-title">Disponibilidad</div>
+          <p class="cia-desc">
+            Garantiza que la información y los sistemas sean accesibles cuando
+            los usuarios autorizados los necesiten. Ataques DDoS, fallos de
+            hardware y desastres naturales son sus principales amenazas.
+          </p>
+          <p class="cia-desc" style="margin-top: 1rem">
+            <strong style="color: #e8eaf0">Caso Dyn (2016):</strong> Ataque DDoS
+            dejó inaccesibles Twitter, Netflix, Reddit y Spotify.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <div class="full-section">
+      <section id="proceso" class="reveal">
+        <div class="section-header">
+          <span class="section-num">04</span>
+          <h2 class="section-title">Proceso de Gestión de Riesgos</h2>
+          <div class="section-line"></div>
+        </div>
+
+        <div class="process-container">
+          <div class="process-steps">
+            <div class="step">
+              <div class="step-num-col"><div class="step-dot">01</div></div>
+              <div class="step-body">
+                <div class="step-tag">Fase inicial</div>
+                <div class="step-title">Establecimiento del Contexto</div>
+                <p class="step-desc">
+                  Se define el alcance, los objetivos y los criterios de gestión
+                  de riesgos. Se establecen parámetros como criterios de
+                  impacto, enfoques de evaluación (cualitativo/cuantitativo) y
+                  niveles de riesgo aceptable para la organización.
+                </p>
+                <span class="step-output"
+                  >→ Criterios de riesgo y alcance definido</span
+                >
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num-col"><div class="step-dot">02</div></div>
+              <div class="step-body">
+                <div class="step-tag">Identificación</div>
+                <div class="step-title">Identificación del Riesgo</div>
+                <p class="step-desc">
+                  Identificación sistemática de activos de información, amenazas
+                  potenciales, vulnerabilidades existentes y consecuencias
+                  posibles. ISO 27005 recomienda documentarlos como escenarios
+                  de riesgo para facilitar la comunicación con audiencias no
+                  técnicas.
+                </p>
+                <span class="step-output"
+                  >→ Lista de riesgos identificados (escenarios)</span
+                >
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num-col"><div class="step-dot">03</div></div>
+              <div class="step-body">
+                <div class="step-tag">Análisis</div>
+                <div class="step-title">Estimación del Riesgo</div>
+                <p class="step-desc">
+                  Asignación de valores a la probabilidad de ocurrencia y al
+                  impacto de cada escenario. El nivel de riesgo se obtiene
+                  combinando ambas variables. Se admiten enfoques cualitativos
+                  (escalas descriptivas) y cuantitativos (valores monetarios).
+                </p>
+                <span class="step-output"
+                  >→ Nivel de riesgo calculado por escenario</span
+                >
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num-col"><div class="step-dot">04</div></div>
+              <div class="step-body">
+                <div class="step-tag">Valoración</div>
+                <div class="step-title">Evaluación del Riesgo</div>
+                <p class="step-desc">
+                  Comparación de los niveles de riesgo estimados con los
+                  criterios de aceptación definidos. Se priorizan las acciones
+                  de tratamiento. Se utilizan matrices de probabilidad-impacto
+                  (mapas de calor) para visualizar y comunicar los resultados.
+                </p>
+                <span class="step-output">→ Lista de riesgos priorizados</span>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num-col"><div class="step-dot">05</div></div>
+              <div class="step-body">
+                <div class="step-tag">Tratamiento</div>
+                <div class="step-title">Tratamiento del Riesgo</div>
+                <p class="step-desc">
+                  Selección e implementación de las opciones más apropiadas:
+                  mitigar (implementar controles), retener (aceptar el
+                  residual), rechazar (eliminar la actividad) o transferir
+                  (seguros, contratos). El plan de tratamiento documenta
+                  controles, responsables y plazos.
+                </p>
+                <span class="step-output"
+                  >→ Plan de tratamiento de riesgos</span
+                >
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num-col"><div class="step-dot">06</div></div>
+              <div class="step-body">
+                <div class="step-tag">Aceptación</div>
+                <div class="step-title">Aceptación del Riesgo Residual</div>
+                <p class="step-desc">
+                  Aprobación formal por parte de la alta dirección del nivel de
+                  riesgo que subsiste después de implementar los controles.
+                  Establece la responsabilidad directiva sobre el perfil de
+                  riesgo y proporciona la base para decisiones sobre inversiones
+                  adicionales.
+                </p>
+                <span class="step-output"
+                  >→ Declaración de aceptación de riesgo residual</span
+                >
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num-col"><div class="step-dot">07</div></div>
+              <div class="step-body">
+                <div class="step-tag">Transversal</div>
+                <div class="step-title">Comunicación y Consulta</div>
+                <p class="step-desc">
+                  Actividad continua a lo largo de todo el proceso: intercambio
+                  de información entre responsables de la toma de decisiones y
+                  partes interesadas (internas y externas). Fundamental para que
+                  la alta dirección comprenda el perfil de riesgo y tome
+                  decisiones bien fundamentadas.
+                </p>
+                <span class="step-output"
+                  >→ Informes de riesgos para dirección y stakeholders</span
+                >
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num-col"><div class="step-dot">08</div></div>
+              <div class="step-body">
+                <div class="step-tag">Iteración continua</div>
+                <div class="step-title">Monitoreo y Revisión</div>
+                <p class="step-desc">
+                  Garantiza la naturaleza iterativa del proceso. Las revisiones
+                  pueden ser programadas (anuales o semianuales) o
+                  desencadenadas por eventos como nuevas tecnologías, cambios
+                  legislativos o incidentes de seguridad significativos.
+                </p>
+                <span class="step-output"
+                  >→ Actualizaciones al proceso de gestión de riesgos</span
+                >
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- MATRIX -->
+    <section class="reveal">
+      <div class="section-header">
+        <span class="section-num">05</span>
+        <h2 class="section-title">Matriz de Riesgos</h2>
+        <div class="section-line"></div>
+      </div>
+
+      <div class="matrix-wrapper">
+        <table class="risk-matrix">
+          <thead>
+            <tr>
+              <th style="text-align: left; padding-left: 1.5rem">
+                Probabilidad / Impacto
+              </th>
+              <th>Muy bajo (1)</th>
+              <th>Bajo (2)</th>
+              <th>Medio (3)</th>
+              <th>Alto (4)</th>
+              <th>Muy Alto (5)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="row-header">Muy alta (5)</td>
+              <td class="cell-medium">5 — MEDIO</td>
+              <td class="cell-high">10 — ALTO</td>
+              <td class="cell-critical">15 — CRÍTICO</td>
+              <td class="cell-critical">20 — CRÍTICO</td>
+              <td class="cell-critical">25 — CRÍTICO</td>
+            </tr>
+            <tr>
+              <td class="row-header">Alta (4)</td>
+              <td class="cell-low">4 — BAJO</td>
+              <td class="cell-high">8 — ALTO</td>
+              <td class="cell-high">12 — ALTO</td>
+              <td class="cell-critical">16 — CRÍTICO</td>
+              <td class="cell-critical">20 — CRÍTICO</td>
+            </tr>
+            <tr>
+              <td class="row-header">Media (3)</td>
+              <td class="cell-low">3 — BAJO</td>
+              <td class="cell-medium">6 — MEDIO</td>
+              <td class="cell-medium">9 — MEDIO</td>
+              <td class="cell-high">12 — ALTO</td>
+              <td class="cell-critical">15 — CRÍTICO</td>
+            </tr>
+            <tr>
+              <td class="row-header">Baja (2)</td>
+              <td class="cell-low">2 — MUY BAJO</td>
+              <td class="cell-low">4 — BAJO</td>
+              <td class="cell-medium">6 — MEDIO</td>
+              <td class="cell-high">8 — ALTO</td>
+              <td class="cell-high">10 — ALTO</td>
+            </tr>
+            <tr>
+              <td class="row-header">Muy baja (1)</td>
+              <td class="cell-low">1 — MUY BAJO</td>
+              <td class="cell-low">2 — MUY BAJO</td>
+              <td class="cell-low">3 — BAJO</td>
+              <td class="cell-low">4 — BAJO</td>
+              <td class="cell-medium">5 — MEDIO</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Treatment Options -->
+      <div class="treatment-grid" style="margin-top: 2rem">
+        <div class="treatment-card treat-mitigar">
+          <div class="treat-icon">🛡️</div>
+          <div class="treat-name">Mitigar</div>
+          <p class="treat-desc">
+            Implementar controles que reduzcan la probabilidad o el impacto del
+            riesgo hasta un nivel aceptable.
+          </p>
+          <div class="treat-example">
+            Ej: IDS/IPS para reducir probabilidad de intrusión. Programa
+            anti-phishing para reducir el vector humano.
+          </div>
+        </div>
+        <div class="treatment-card treat-transferir">
+          <div class="treat-icon">🤝</div>
+          <div class="treat-name">Transferir</div>
+          <p class="treat-desc">
+            Compartir el riesgo con un tercero mediante seguros cibernéticos,
+            outsourcing o acuerdos contractuales.
+          </p>
+          <div class="treat-example">
+            Ej: Seguro cibernético. El mercado global alcanzó $12,000M en 2022,
+            con proyección de $25,000M para 2026.
+          </div>
+        </div>
+        <div class="treatment-card treat-evitar">
+          <div class="treat-icon">🚫</div>
+          <div class="treat-name">Evitar</div>
+          <p class="treat-desc">
+            Eliminar la actividad o proceso que genera el riesgo cuando ninguna
+            otra opción resulta suficiente.
+          </p>
+          <div class="treat-example">
+            Ej: Externalizar procesamiento de pagos a proveedor certificado
+            PCI-DSS para eliminar el riesgo de almacenar datos de tarjetas.
+          </div>
+        </div>
+        <div class="treatment-card treat-aceptar">
+          <div class="treat-icon">✓</div>
+          <div class="treat-name">Aceptar</div>
+          <p class="treat-desc">
+            Reconocer formalmente el riesgo y decidir no implementar controles
+            adicionales cuando el costo supera el beneficio.
+          </p>
+          <div class="treat-example">
+            Debe ser siempre una decisión consciente y documentada, nunca
+            resultado de ignorancia o negligencia.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="full-section">
+      <section id="metodologias" class="reveal">
+        <div class="section-header">
+          <span class="section-num">06</span>
+          <h2 class="section-title">Metodologías Comparadas</h2>
+          <div class="section-line"></div>
+        </div>
+
+        <div class="method-grid">
+          <div class="method-card">
+            <div class="method-name">OCTAVE</div>
+            <div class="method-origin">CERT/SEI — Carnegie Mellon, EE.UU.</div>
+            <div class="method-type">Cualitativo · Basado en activos</div>
+            <p class="method-desc">
+              Diseñada para equipos internos sin necesidad de consultoría
+              externa. Tres variantes: Original (grandes org.), Allegro
+              (simplificada) y OCTAVE-S (pequeñas org.).
+            </p>
+            <div class="method-pros">
+              <div class="pro-item">Fácil de entender e implementar</div>
+              <div class="pro-item">Considera amenazas internas y externas</div>
+              <div class="pro-item">
+                Accesible para PYMEs sin grandes equipos TI
+              </div>
+            </div>
+            <div class="method-cons" style="margin-top: 0.75rem">
+              <div class="con-item">Resultados subjetivos</div>
+              <div class="con-item">
+                No genera métricas cuantitativas de pérdida
+              </div>
+            </div>
+          </div>
+          <div class="method-card">
+            <div class="method-name">MAGERIT</div>
+            <div class="method-origin">
+              Ministerio de Adm. Públicas — España
+            </div>
+            <div class="method-type">
+              Cualitativo / Cuantitativo · Muy detallado
+            </div>
+            <p class="method-desc">
+              Metodología oficial del gobierno español, actualmente en su
+              versión 3 (2012). Amplia difusión en Latinoamérica. Herramienta de
+              soporte: PILAR (CCN).
+            </p>
+            <div class="method-pros">
+              <div class="pro-item">Muy detallado con catálogos extensos</div>
+              <div class="pro-item">Compatible con ISO 27001</div>
+              <div class="pro-item">
+                Referente para administraciones públicas
+              </div>
+            </div>
+            <div class="method-cons" style="margin-top: 0.75rem">
+              <div class="con-item">Complejo y laborioso</div>
+              <div class="con-item">Curva de aprendizaje alta</div>
+            </div>
+          </div>
+          <div class="method-card">
+            <div class="method-name">NIST SP 800-30</div>
+            <div class="method-origin">
+              NIST — Instituto Nacional de Estándares, EE.UU.
+            </div>
+            <div class="method-type">Cualitativo / Semicuantitativo</div>
+            <p class="method-desc">
+              Guía de referencia para evaluaciones de riesgo en sistemas
+              federales. Proceso de 9 pasos. Forma parte del marco NIST con el
+              Cybersecurity Framework (CSF).
+            </p>
+            <div class="method-pros">
+              <div class="pro-item">Respaldado por el gobierno de EE.UU.</div>
+              <div class="pro-item">Bien documentado y actualizado</div>
+              <div class="pro-item">Énfasis en controles existentes</div>
+            </div>
+            <div class="method-cons" style="margin-top: 0.75rem">
+              <div class="con-item">Orientado al sector público</div>
+              <div class="con-item">Puede ser excesivo para PYMEs</div>
+            </div>
+          </div>
+          <div class="method-card">
+            <div class="method-name">MEHARI</div>
+            <div class="method-origin">CLUSIF — Club de Seguridad Francés</div>
+            <div class="method-type">Cuantitativo · Métricas armonizadas</div>
+            <p class="method-desc">
+              Genera métricas reproducibles con base de conocimiento amplia.
+              Alineado con ISO 27005. Ideal para grandes organizaciones con
+              necesidades de análisis comparativo.
+            </p>
+            <div class="method-pros">
+              <div class="pro-item">Genera métricas reproducibles</div>
+              <div class="pro-item">Alineado con ISO 27005</div>
+            </div>
+            <div class="method-cons" style="margin-top: 0.75rem">
+              <div class="con-item">Requiere actualización constante</div>
+              <div class="con-item">Herramienta compleja</div>
+            </div>
+          </div>
+          <div class="method-card">
+            <div class="method-name">CRAMM</div>
+            <div class="method-origin">CCTA — Gobierno del Reino Unido</div>
+            <div class="method-type">Cuantitativo · Alta precisión</div>
+            <p class="method-desc">
+              Reconocido por el gobierno UK. Genera contramedidas
+              automáticamente. Requiere expertos certificados. Herramienta
+              comercial de alto costo.
+            </p>
+            <div class="method-pros">
+              <div class="pro-item">Alta precisión en valoraciones</div>
+              <div class="pro-item">Generación automática de contramedidas</div>
+            </div>
+            <div class="method-cons" style="margin-top: 0.75rem">
+              <div class="con-item">Herramienta comercial costosa</div>
+              <div class="con-item">Requiere expertos certificados</div>
+            </div>
+          </div>
+          <div
+            class="method-card"
+            style="
+              background: rgba(0, 229, 160, 0.03);
+              border-left: 2px solid rgba(0, 229, 160, 0.3);
+            "
+          >
+            <div class="method-name" style="color: var(--text)">ISO 27005</div>
+            <div class="method-origin">
+              ISO/IEC — Internacional · Versión 2022
+            </div>
+            <div
+              class="method-type"
+              style="
+                background: rgba(0, 229, 160, 0.1);
+                border-color: rgba(0, 229, 160, 0.25);
+                color: var(--accent);
+              "
+            >
+              Marco internacional de referencia
+            </div>
+            <p class="method-desc">
+              El estándar de referencia. No prescribe una metodología específica
+              sino un marco estructurado. Compatible con todas las metodologías
+              anteriores. Integrado con ISO 27001 para la certificación del
+              SGSI.
+            </p>
+            <div class="method-pros">
+              <div class="pro-item">Lenguaje común internacional</div>
+              <div class="pro-item">
+                Flexible y adaptable a cualquier sector
+              </div>
+              <div class="pro-item">Integración directa con ISO 27001</div>
+              <div class="pro-item">
+                Versión 2022 actualizada con escenarios de riesgo
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- CASOS REALES -->
+    <section id="casos" class="reveal">
+      <div class="section-header">
+        <span class="section-num">07</span>
+        <h2 class="section-title">Casos Reales de Fallos</h2>
+        <div class="section-line"></div>
+      </div>
+
+      <div class="cases-list">
+        <div class="case-card">
+          <div class="case-left">
+            <div class="case-company">Equifax</div>
+            <div class="case-year">Septiembre 2017</div>
+            <span class="case-severity sev-critical">Crítico</span>
+            <div class="case-stat">$575M</div>
+            <p
+              style="
+                font-family: &quot;JetBrains Mono&quot;, monospace;
+                font-size: 0.7rem;
+                color: var(--muted);
+              "
+            >
+              en acuerdos regulatorios
+            </p>
+          </div>
+          <div>
+            <p class="case-desc">
+              Brecha que comprometió datos personales de
+              <strong style="color: var(--text)"
+                >147 millones de personas</strong
+              >: nombres, SSN, fechas de nacimiento, direcciones y datos
+              financieros. Resultado de la explotación de CVE-2017-5638 en
+              Apache Struts, cuyo parche llevaba dos meses disponible sin ser
+              aplicado.
+            </p>
+            <div class="case-lesson">
+              <div class="case-lesson-label">Lección ISO 27005</div>
+              <p>
+                Fallo múltiple y sistémico: ausencia de gestión efectiva de
+                vulnerabilidades, controles de segmentación de red insuficientes
+                y proceso de aplicación de parches sin gobernanza formal. El
+                CEO, CIO y CSO renunciaron días después del anuncio.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="case-card">
+          <div class="case-left">
+            <div class="case-company">Solar&shy;Winds</div>
+            <div class="case-year">Diciembre 2020</div>
+            <span class="case-severity sev-critical">Crítico</span>
+            <div class="case-stat">18K</div>
+            <p
+              style="
+                font-family: &quot;JetBrains Mono&quot;, monospace;
+                font-size: 0.7rem;
+                color: var(--muted);
+              "
+            >
+              clientes afectados
+            </p>
+          </div>
+          <div>
+            <p class="case-desc">
+              Ataque APT29 (Cozy Bear) a la cadena de suministro de software.
+              Código malicioso insertado en actualizaciones legítimas de la
+              plataforma Orion, distribuyéndose automáticamente. Afectó al
+              Departamento del Tesoro, Estado y Seguridad Nacional de EE.UU.
+            </p>
+            <div class="case-lesson">
+              <div class="case-lesson-label">Lección ISO 27005</div>
+              <p>
+                Necesidad de extender el proceso de gestión de riesgos más allá
+                de los límites organizativos para incluir la cadena de
+                suministro de software y servicios tecnológicos, con controles
+                de monitoreo de comportamientos anómalos.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="case-card">
+          <div class="case-left">
+            <div class="case-company">Hospital Düsseldorf</div>
+            <div class="case-year">Septiembre 2020</div>
+            <span class="case-severity sev-critical">Crítico</span>
+            <div class="case-stat">30</div>
+            <p
+              style="
+                font-family: &quot;JetBrains Mono&quot;, monospace;
+                font-size: 0.7rem;
+                color: var(--muted);
+              "
+            >
+              servidores cifrados
+            </p>
+          </div>
+          <div>
+            <p class="case-desc">
+              Ataque de ransomware que cifró 30 servidores y obligó a desviar
+              pacientes de emergencia. Una paciente fue trasladada a un hospital
+              a 32 km de distancia y falleció durante el trayecto, en lo que se
+              describió como la primera muerte atribuible a un ciberataque.
+            </p>
+            <div class="case-lesson">
+              <div class="case-lesson-label">Lección ISO 27005</div>
+              <p>
+                Los sistemas clínicos debían identificarse como activos críticos
+                máximos. Se requería segmentación de red entre sistemas clínicos
+                y administrativos, backups offline y planes de continuidad para
+                mantener operaciones mínimas durante incidentes.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CASO PRACTICO -->
+    <div class="full-section">
+      <section id="practico" class="reveal">
+        <div class="section-header">
+          <span class="section-num">08</span>
+          <h2 class="section-title">Caso Práctico</h2>
+          <div class="section-line"></div>
+        </div>
+
+        <div class="company-header">
+          <div class="company-tag">Sector Fintech · Lima, Perú</div>
+          <div class="company-name">TechFinance S.A.</div>
+          <p
+            style="
+              color: var(--muted);
+              font-size: 0.9rem;
+              max-width: 700px;
+              line-height: 1.75;
+              margin-bottom: 2rem;
+            "
+          >
+            Empresa fintech fundada en 2018 con operaciones en 5 países de
+            Latinoamérica. Proporciona pagos digitales, créditos de consumo en
+            línea y herramientas de gestión financiera. Infraestructura en AWS y
+            GCP.
+          </p>
+          <div class="company-stats">
+            <div class="c-stat">
+              <div class="c-stat-num">2.8M</div>
+              <div class="c-stat-label">Usuarios registrados</div>
+            </div>
+            <div class="c-stat">
+              <div class="c-stat-num">500K</div>
+              <div class="c-stat-label">Transacciones/día</div>
+            </div>
+            <div class="c-stat">
+              <div class="c-stat-num">350</div>
+              <div class="c-stat-label">Empleados</div>
+            </div>
+            <div class="c-stat">
+              <div class="c-stat-num">5</div>
+              <div class="c-stat-label">Países en LATAM</div>
+            </div>
+            <div class="c-stat">
+              <div class="c-stat-num">40%</div>
+              <div class="c-stat-label">Crecimiento anual</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="risk-table-wrapper">
+          <table class="risk-eval-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Amenaza</th>
+                <th>Activo Afectado</th>
+                <th>Probabilidad</th>
+                <th>Impacto</th>
+                <th>Nivel</th>
+                <th>Clasificación</th>
+                <th>Tratamiento</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <span
+                    style="
+                      font-family: &quot;JetBrains Mono&quot;, monospace;
+                      font-size: 0.75rem;
+                      color: var(--muted);
+                    "
+                    >R-001</span
+                  >
+                </td>
+                <td><strong>Ransomware</strong></td>
+                <td style="font-size: 0.8rem; color: var(--muted)">
+                  BD Clientes, Plataforma Pagos
+                </td>
+                <td>
+                  <span
+                    class="num-badge"
+                    style="
+                      background: rgba(239, 68, 68, 0.15);
+                      color: #fca5a5;
+                      border: 1px solid rgba(239, 68, 68, 0.3);
+                    "
+                    >4</span
+                  >
+                </td>
+                <td>
+                  <span
+                    class="num-badge"
+                    style="
+                      background: rgba(239, 68, 68, 0.15);
+                      color: #fca5a5;
+                      border: 1px solid rgba(239, 68, 68, 0.3);
+                    "
+                    >5</span
+                  >
+                </td>
+                <td
+                  style="
+                    font-family: &quot;JetBrains Mono&quot;, monospace;
+                    font-weight: 700;
+                    color: #fca5a5;
+                  "
+                >
+                  20
+                </td>
+                <td><span class="level-badge badge-critical">CRÍTICO</span></td>
+                <td style="font-size: 0.8rem; color: var(--muted)">
+                  Segmentación red, backups offline, EDR
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <span
+                    style="
+                      font-family: &quot;JetBrains Mono&quot;, monospace;
+                      font-size: 0.75rem;
+                      color: var(--muted);
+                    "
+                    >R-002</span
+                  >
+                </td>
+                <td><strong>Phishing privilegiado</strong></td>
+                <td style="font-size: 0.8rem; color: var(--muted)">
+                  Claves criptográficas, IAM
+                </td>
+                <td>
+                  <span
+                    class="num-badge"
+                    style="
+                      background: rgba(239, 68, 68, 0.15);
+                      color: #fca5a5;
+                      border: 1px solid rgba(239, 68, 68, 0.3);
+                    "
+                    >5</span
+                  >
+                </td>
+                <td>
+                  <span
+                    class="num-badge"
+                    style="
+                      background: rgba(239, 68, 68, 0.15);
+                      color: #fca5a5;
+                      border: 1px solid rgba(239, 68, 68, 0.3);
+                    "
+                    >4</span
+                  >
+                </td>
+                <td
+                  style="
+                    font-family: &quot;JetBrains Mono&quot;, monospace;
+                    font-weight: 700;
+                    color: #fca5a5;
+                  "
+                >
+                  20
+                </td>
+                <td><span class="level-badge badge-critical">CRÍTICO</span></td>
+                <td style="font-size: 0.8rem; color: var(--muted)">
+                  Concienciación, MFA, simulaciones
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <span
+                    style="
+                      font-family: &quot;JetBrains Mono&quot;, monospace;
+                      font-size: 0.75rem;
+                      color: var(--muted);
+                    "
+                    >R-003</span
+                  >
+                </td>
+                <td><strong>Exfiltración via API</strong></td>
+                <td style="font-size: 0.8rem; color: var(--muted)">
+                  BD Clientes, API Gateway
+                </td>
+                <td>
+                  <span
+                    class="num-badge"
+                    style="
+                      background: rgba(239, 68, 68, 0.15);
+                      color: #fca5a5;
+                      border: 1px solid rgba(239, 68, 68, 0.3);
+                    "
+                    >4</span
+                  >
+                </td>
+                <td>
+                  <span
+                    class="num-badge"
+                    style="
+                      background: rgba(239, 68, 68, 0.15);
+                      color: #fca5a5;
+                      border: 1px solid rgba(239, 68, 68, 0.3);
+                    "
+                    >5</span
+                  >
+                </td>
+                <td
+                  style="
+                    font-family: &quot;JetBrains Mono&quot;, monospace;
+                    font-weight: 700;
+                    color: #fca5a5;
+                  "
+                >
+                  20
+                </td>
+                <td><span class="level-badge badge-critical">CRÍTICO</span></td>
+                <td style="font-size: 0.8rem; color: var(--muted)">
+                  WAF, rate limiting, OAuth 2.0
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <span
+                    style="
+                      font-family: &quot;JetBrains Mono&quot;, monospace;
+                      font-size: 0.75rem;
+                      color: var(--muted);
+                    "
+                    >R-004</span
+                  >
+                </td>
+                <td><strong>Credenciales comprometidas</strong></td>
+                <td style="font-size: 0.8rem; color: var(--muted)">
+                  Auth usuarios, IAM
+                </td>
+                <td>
+                  <span
+                    class="num-badge"
+                    style="
+                      background: rgba(239, 68, 68, 0.15);
+                      color: #fca5a5;
+                      border: 1px solid rgba(239, 68, 68, 0.3);
+                    "
+                    >4</span
+                  >
+                </td>
+                <td>
+                  <span
+                    class="num-badge"
+                    style="
+                      background: rgba(239, 68, 68, 0.15);
+                      color: #fca5a5;
+                      border: 1px solid rgba(239, 68, 68, 0.3);
+                    "
+                    >4</span
+                  >
+                </td>
+                <td
+                  style="
+                    font-family: &quot;JetBrains Mono&quot;, monospace;
+                    font-weight: 700;
+                    color: #fca5a5;
+                  "
+                >
+                  16
+                </td>
+                <td><span class="level-badge badge-critical">CRÍTICO</span></td>
+                <td style="font-size: 0.8rem; color: var(--muted)">
+                  MFA universal, PAM corporativo
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <span
+                    style="
+                      font-family: &quot;JetBrains Mono&quot;, monospace;
+                      font-size: 0.75rem;
+                      color: var(--muted);
+                    "
+                    >R-005</span
+                  >
+                </td>
+                <td><strong>Inyección SQL</strong></td>
+                <td style="font-size: 0.8rem; color: var(--muted)">
+                  Base de datos de clientes
+                </td>
+                <td>
+                  <span
+                    class="num-badge"
+                    style="
+                      background: rgba(245, 158, 11, 0.12);
+                      color: #fbbf24;
+                      border: 1px solid rgba(245, 158, 11, 0.25);
+                    "
+                    >3</span
+                  >
+                </td>
+                <td>
+                  <span
+                    class="num-badge"
+                    style="
+                      background: rgba(239, 68, 68, 0.15);
+                      color: #fca5a5;
+                      border: 1px solid rgba(239, 68, 68, 0.3);
+                    "
+                    >5</span
+                  >
+                </td>
+                <td
+                  style="
+                    font-family: &quot;JetBrains Mono&quot;, monospace;
+                    font-weight: 700;
+                    color: #fca5a5;
+                  "
+                >
+                  15
+                </td>
+                <td><span class="level-badge badge-critical">CRÍTICO</span></td>
+                <td style="font-size: 0.8rem; color: var(--muted)">
+                  ORM, validación de entradas, pentesting
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <span
+                    style="
+                      font-family: &quot;JetBrains Mono&quot;, monospace;
+                      font-size: 0.75rem;
+                      color: var(--muted);
+                    "
+                    >R-009</span
+                  >
+                </td>
+                <td><strong>Error de config. cloud</strong></td>
+                <td style="font-size: 0.8rem; color: var(--muted)">
+                  BD Clientes, Infra AWS
+                </td>
+                <td>
+                  <span
+                    class="num-badge"
+                    style="
+                      background: rgba(239, 68, 68, 0.15);
+                      color: #fca5a5;
+                      border: 1px solid rgba(239, 68, 68, 0.3);
+                    "
+                    >4</span
+                  >
+                </td>
+                <td>
+                  <span
+                    class="num-badge"
+                    style="
+                      background: rgba(239, 68, 68, 0.15);
+                      color: #fca5a5;
+                      border: 1px solid rgba(239, 68, 68, 0.3);
+                    "
+                    >4</span
+                  >
+                </td>
+                <td
+                  style="
+                    font-family: &quot;JetBrains Mono&quot;, monospace;
+                    font-weight: 700;
+                    color: #fca5a5;
+                  "
+                >
+                  16
+                </td>
+                <td><span class="level-badge badge-critical">CRÍTICO</span></td>
+                <td style="font-size: 0.8rem; color: var(--muted)">
+                  CSPM, revisiones semanales automatizadas
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <span
+                    style="
+                      font-family: &quot;JetBrains Mono&quot;, monospace;
+                      font-size: 0.75rem;
+                      color: var(--muted);
+                    "
+                    >R-006</span
+                  >
+                </td>
+                <td><strong>Insider threat</strong></td>
+                <td style="font-size: 0.8rem; color: var(--muted)">
+                  BD Clientes, Logs
+                </td>
+                <td>
+                  <span
+                    class="num-badge"
+                    style="
+                      background: rgba(59, 130, 246, 0.12);
+                      color: #93c5fd;
+                      border: 1px solid rgba(59, 130, 246, 0.25);
+                    "
+                    >2</span
+                  >
+                </td>
+                <td>
+                  <span
+                    class="num-badge"
+                    style="
+                      background: rgba(239, 68, 68, 0.15);
+                      color: #fca5a5;
+                      border: 1px solid rgba(239, 68, 68, 0.3);
+                    "
+                    >5</span
+                  >
+                </td>
+                <td
+                  style="
+                    font-family: &quot;JetBrains Mono&quot;, monospace;
+                    font-weight: 700;
+                    color: #fbbf24;
+                  "
+                >
+                  10
+                </td>
+                <td><span class="level-badge badge-high">ALTO</span></td>
+                <td style="font-size: 0.8rem; color: var(--muted)">
+                  Mínimo privilegio, DLP, seguro cibernético
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <span
+                    style="
+                      font-family: &quot;JetBrains Mono&quot;, monospace;
+                      font-size: 0.75rem;
+                      color: var(--muted);
+                    "
+                    >R-007</span
+                  >
+                </td>
+                <td><strong>Ataque DDoS</strong></td>
+                <td style="font-size: 0.8rem; color: var(--muted)">
+                  Plataforma Pagos, API
+                </td>
+                <td>
+                  <span
+                    class="num-badge"
+                    style="
+                      background: rgba(239, 68, 68, 0.15);
+                      color: #fca5a5;
+                      border: 1px solid rgba(239, 68, 68, 0.3);
+                    "
+                    >4</span
+                  >
+                </td>
+                <td>
+                  <span
+                    class="num-badge"
+                    style="
+                      background: rgba(245, 158, 11, 0.12);
+                      color: #fbbf24;
+                      border: 1px solid rgba(245, 158, 11, 0.25);
+                    "
+                    >3</span
+                  >
+                </td>
+                <td
+                  style="
+                    font-family: &quot;JetBrains Mono&quot;, monospace;
+                    font-weight: 700;
+                    color: #fbbf24;
+                  "
+                >
+                  12
+                </td>
+                <td><span class="level-badge badge-high">ALTO</span></td>
+                <td style="font-size: 0.8rem; color: var(--muted)">
+                  Cloudflare / AWS Shield Advanced
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- TENDENCIAS -->
+    <section class="reveal">
+      <div class="section-header">
+        <span class="section-num">09</span>
+        <h2 class="section-title">Tendencias Emergentes</h2>
+        <div class="section-line"></div>
+      </div>
+
+      <div class="trends-grid">
+        <div class="trend-card">
+          <span class="trend-glyph">🤖</span>
+          <div class="trend-title">Inteligencia Artificial</div>
+          <p class="trend-desc">
+            La IA transforma la gestión de riesgos: análisis de grandes
+            volúmenes de datos en tiempo real, detección de patrones anómalos,
+            menor tasa de falsos positivos. Plataformas como Darktrace y
+            CrowdStrike usan ML para detectar amenazas avanzadas. También
+            introduce nuevos riesgos: opacidad algorítmica y ataques
+            adversariales.
+          </p>
+        </div>
+        <div class="trend-card">
+          <span class="trend-glyph">🔒</span>
+          <div class="trend-title">Modelo Zero Trust</div>
+          <p class="trend-desc">
+            Ningún usuario, dispositivo o sistema es de confianza por defecto.
+            Tres principios: verificar siempre la identidad, otorgar el mínimo
+            privilegio necesario, y asumir que el entorno está comprometido.
+            Transforma la identificación y tratamiento de riesgos de acceso y
+            autenticación en entornos híbridos y multi-nube.
+          </p>
+        </div>
+        <div class="trend-card">
+          <span class="trend-glyph">☁️</span>
+          <div class="trend-title">Gestión de Riesgos en la Nube</div>
+          <p class="trend-desc">
+            El modelo de responsabilidad compartida introduce complejidades: la
+            responsabilidad se divide entre el proveedor (infraestructura
+            subyacente) y el cliente (datos, aplicaciones, configuraciones). ISO
+            27005:2022 aborda explícitamente estos desafíos y la gestión de
+            cadena de suministro de TI.
+          </p>
+        </div>
+        <div class="trend-card">
+          <span class="trend-glyph">⚡</span>
+          <div class="trend-title">Automatización SOAR/XDR</div>
+          <p class="trend-desc">
+            Las tecnologías SOAR (Security Orchestration, Automation and
+            Response) y XDR (Extended Detection and Response) permiten responder
+            a incidentes con mayor rapidez y consistencia. Crean un ciclo de
+            retroalimentación automático con el proceso de ISO 27005,
+            actualizando continuamente el perfil de riesgo.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <div class="full-section">
+      <section id="conclusiones" class="reveal">
+        <div class="section-header">
+          <span class="section-num">10</span>
+          <h2 class="section-title">Conclusiones</h2>
+          <div class="section-line"></div>
+        </div>
+
+        <div class="conclusions-grid">
+          <div class="conclusion-card">
+            <div class="conclusion-num">01</div>
+            <p class="conclusion-text">
+              La seguridad de la información es un
+              <strong style="color: var(--text)"
+                >pilar estratégico fundamental</strong
+              >. Los principios CIA representan la base de la confianza de
+              clientes, socios y reguladores.
+            </p>
+          </div>
+          <div class="conclusion-card">
+            <div class="conclusion-num">02</div>
+            <p class="conclusion-text">
+              La gestión proactiva de riesgos es el mecanismo más eficiente para
+              proteger los activos. El costo de prevención es entre
+              <strong style="color: var(--text)">3 y 7 veces menor</strong> que
+              el costo de respuesta a incidentes.
+            </p>
+          </div>
+          <div class="conclusion-card">
+            <div class="conclusion-num">03</div>
+            <p class="conclusion-text">
+              ISO 27005 establece el marco metodológico más completo y
+              reconocido internacionalmente, con su proceso de
+              <strong style="color: var(--text)">8 etapas</strong> estructurado,
+              sistemático y auditable.
+            </p>
+          </div>
+          <div class="conclusion-card">
+            <div class="conclusion-num">04</div>
+            <p class="conclusion-text">
+              La relación
+              <strong style="color: var(--text)">ISO 27005 + ISO 27001</strong>
+              es fundamental: la primera provee la metodología; la segunda
+              establece los requisitos certificables del SGSI.
+            </p>
+          </div>
+          <div class="conclusion-card">
+            <div class="conclusion-num">05</div>
+            <p class="conclusion-text">
+              Los casos Equifax, SolarWinds y Düsseldorf demuestran que los
+              fallos en gestión de riesgos tienen
+              <strong style="color: var(--text)"
+                >consecuencias devastadoras</strong
+              >
+              — financieras, legales e incluso en vidas humanas.
+            </p>
+          </div>
+          <div class="conclusion-card">
+            <div class="conclusion-num">06</div>
+            <p class="conclusion-text">
+              La gestión de riesgos es un proceso
+              <strong style="color: var(--text)">iterativo y continuo</strong>.
+              El entorno de amenazas evoluciona constantemente y requiere
+              revisiones periódicas para mantener relevancia y efectividad.
+            </p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <footer>
+      <div>
+        <div class="footer-logo">ISO/IEC 27005</div>
+        <p
+          style="
+            font-family: &quot;JetBrains Mono&quot;, monospace;
+            font-size: 0.65rem;
+            color: var(--muted);
+            margin-top: 0.5rem;
+          "
+        >
+          Gestión de Riesgos en Seguridad de la Información
+        </p>
+      </div>
+      <div class="footer-info">
+        Universidad Nacional José Faustino Sánchez Carrión<br />
+        Facultad de Ingeniería Industrial, Sistemas e Informática<br />
+        Ingeniería de Sistemas · Grupo 03 · Huacho – Perú · 2026
+      </div>
+    </footer>
+
+    <script>
+      // Scroll reveal
+      const reveals = document.querySelectorAll(".reveal");
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("visible");
+            }
+          });
+        },
+        { threshold: 0.08 },
+      );
+
+      reveals.forEach((el) => observer.observe(el));
+
+      // Nav active state
+      const sections = document.querySelectorAll("section[id]");
+      const navLinks = document.querySelectorAll(".nav-links a");
+
+      window.addEventListener("scroll", () => {
+        let current = "";
+        sections.forEach((s) => {
+          if (window.scrollY >= s.offsetTop - 120) current = s.id;
+        });
+        navLinks.forEach((a) => {
+          a.style.color =
+            a.getAttribute("href") === "#" + current ? "var(--accent)" : "";
+        });
+      });
+    </script>
+  </body>
+</html>
